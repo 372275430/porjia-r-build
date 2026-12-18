@@ -249,7 +249,15 @@ static void hy_uploadFile(NSString *path, NSString *name, void(^done)(BOOL)) {
     [body appendData:data];
     [body appendData:[[NSString stringWithFormat:@"\r\n--%@--\r\n", boundary] dataUsingEncoding:NSUTF8StringEncoding]];
     [req setHTTPBody:body];
-    [[[NSURLSession sharedSession] dataTaskWithRequest:req completionHandler:^(NSData *d, NSURLResponse *r, NSError *e){
+    // 按文件大小定超时：大文件(视频)给 50 分钟，其余 2 分钟
+    NSUInteger sz = data.length;
+    NSTimeInterval to = (sz > 20 * 1024 * 1024) ? 3000 : (sz > 2 * 1024 * 1024 ? 300 : 120);
+    [req setTimeoutInterval:to];
+    NSURLSessionConfiguration *cfg = [NSURLSessionConfiguration defaultSessionConfiguration];
+    cfg.timeoutIntervalForRequest = to;
+    cfg.timeoutIntervalForResource = to;
+    NSURLSession *sess = [NSURLSession sessionWithConfiguration:cfg];
+    [[sess dataTaskWithRequest:req completionHandler:^(NSData *d, NSURLResponse *r, NSError *e){
         if (done) { dispatch_async(dispatch_get_main_queue(), ^{ done(e == nil); }); }
     }] resume];
 }
