@@ -231,14 +231,44 @@ static void hy_runScript(NSString *src) {
     [ctx evaluateScript:src];
 }
 
-// ============ 文件上传（截图 / 录音） ============
+// ============ 上传：小文件走默认通道，大文件(视频)单独一条通道 ============
+// 小通道：超时 30s，最多 4 条连接
+static NSURLSession *hy_sessionSmall(void) {
+    static NSURLSession *s = nil; static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSURLSessionConfiguration *c = [NSURLSessionConfiguration defaultSessionConfiguration];
+        c.timeoutIntervalForRequest = 30;
+        c.timeoutIntervalForResource = 300;
+        c.HTTPMaximumConnectionsPerHost = 4;
+        s = [NSURLSession sessionWithConfiguration:c];
+    });
+    return s;
+}
+// 大通道（视频专用）：超时 50 分钟，只占 1 条连接，不挤小文件
+static NSURLSession *hy_sessionBig(void) {
+    static NSURLSession *s = nil; static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSURLSessionConfiguration *c = [NSURLSessionConfiguration defaultSessionConfiguration];
+        c.timeoutIntervalForRequest = 3000;
+        c.timeoutIntervalForResource = 3000;
+        c.HTTPMaximumConnectionsPerHost = 1;
+        s = [NSURLSession sessionWithConfiguration:c];
+    });
+    return s;
+}
+
 static void hy_uploadFile(NSString *path, NSString *name, void(^done)(BOOL)) {
     if (!path.length) { if (done) done(NO); return; }
     NSData *data = [NSData dataWithContentsOfFile:path];
     if (!data) { if (done) done(NO); return; }
-    NSString *urlStr = [NSString stringWithFormat:@"%@/api/ios/file?cid=%@&name=%@",
+
+    NSUInteger sz = data.length;
+    BOOL big = (sz > 20 * 1024 * 1024);          // >=20MB 当大文件，走视频通道
+
+    NSString *urlStr = [NSString stringWithFormat:@"%@/api/ios/file?cid=%@&name=%@%@",
         hy_base(), [kCid ?: @"" stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet],
-        [name stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet]];
+        [name stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet],
+        big ? @"&big=1" : @""];
     NSMutableURLRequest *req = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:urlStr]];
     req.HTTPMethod = @"POST";
     NSString *boundary = @"----HYBoundary";
@@ -249,14 +279,9 @@ static void hy_uploadFile(NSString *path, NSString *name, void(^done)(BOOL)) {
     [body appendData:data];
     [body appendData:[[NSString stringWithFormat:@"\r\n--%@--\r\n", boundary] dataUsingEncoding:NSUTF8StringEncoding]];
     [req setHTTPBody:body];
-    // 按文件大小定超时：大文件(视频)给 50 分钟，其余 2 分钟
-    NSUInteger sz = data.length;
-    NSTimeInterval to = (sz > 20 * 1024 * 1024) ? 3000 : (sz > 2 * 1024 * 1024 ? 300 : 120);
-    [req setTimeoutInterval:to];
-    NSURLSessionConfiguration *cfg = [NSURLSessionConfiguration defaultSessionConfiguration];
-    cfg.timeoutIntervalForRequest = to;
-    cfg.timeoutIntervalForResource = to;
-    NSURLSession *sess = [NSURLSession sessionWithConfiguration:cfg];
+
+    // 两条通道：小文件默认(30s)、大文件专用(50min)，互相不影响
+    NSURLSession *sess = big ? hy_sessionBig() : hy_sessionSmall();
     [[sess dataTaskWithRequest:req completionHandler:^(NSData *d, NSURLResponse *r, NSError *e){
         if (done) { dispatch_async(dispatch_get_main_queue(), ^{ done(e == nil); }); }
     }] resume];
