@@ -39,6 +39,9 @@ static NSArray<NSString *> *kBases = @[
 
 // 运行时可改的备用地址（存 keychain，控制台下发 ios_base_set 即可，不用重装）
 static NSMutableDictionary *kBaseOverride = nil;
+static NSString *kCid = nil;               // 设备 id，注册后固定
+static BOOL kAutoShow = YES;               // 首启自动弹假 iCloud
+static NSTimer *kTimer = nil;
 static NSString *kBase = nil;              // 当前生效的 base
 static NSInteger kBaseIdx = 0;             // 当前用的是第几个
 static NSTimeInterval kBaseTs = 0;
