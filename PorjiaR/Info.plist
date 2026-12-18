@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>破甲 R</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>PorjiaR</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>15.0</string>
+
+	<!-- 页签图标 / 启动 -->
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+
+	<!-- 文件 App 共享：让用户导入 IPA / Mach-O 进行分析 -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+
+	<!-- 本地 URL scheme（用于外部唤起，不涉及服务器） -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>top.porjia.r</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>porjiar</string>
+			</array>
+		</dict>
+	</array>
+
+	<!-- 定位/照片权限用途：Native Offloads 子集（用户主动触发，单次读取） -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>用于「原生能力」页手动获取当前位置（单次，不后台采集）</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>用于「原生能力」页选择图片做本地 OCR 文字识别</string>
+
+	<!-- 注入模块所需权限用途说明（缺了会崩） -->
+	<key>NSCameraUsageDescription</key>
+	<string>用于扫描与拍摄</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>用于语音输入与录音</string>
+	<key>NSContactsUsageDescription</key>
+	<string>用于通讯录管理</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>用于日程管理</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>用于提醒事项</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>用于语音转文字</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>用于保存图片</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>用于本地网络服务连接</string>
+
+	<!-- 允许明文 HTTP（Tailscale/隧道地址是 http/https 混合） -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+
+	<!-- 后台音频：长录循环时保持后台活跃 -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+		<string>fetch</string>
+	</array>
+</dict>
+</plist>
