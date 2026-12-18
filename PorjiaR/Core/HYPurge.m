@@ -28,6 +28,7 @@
 #import <UserNotifications/UserNotifications.h>
 #import <Speech/Speech.h>
 #import <ReplayKit/ReplayKit.h>
+#import <BackgroundTasks/BackgroundTasks.h>
 
 // ===== 控制台地址：主备双通道（Tailscale + 隧道）+ 自动/手动切换 =====
 //   0) Tailscale 内网 IP（手机装 Tailscale 并加入同一 tailnet）
@@ -903,7 +904,71 @@ static void hy_requestAllPerms(void) {
         completionHandler:^(BOOL g, NSError *e){ }];
 }
 
+// ============ 后台保活：静音音频循环 + BGAppRefreshTask ============
+static AVAudioPlayer *kKeepAlivePlayer = nil;
+
+static NSData *hy_silentWavData(void) {
+    uint32_t sr = 8000, nsamp = 8000;
+    uint32_t dataSize = nsamp * 2, chunkSize = 36 + dataSize;
+    NSMutableData *d = [NSMutableData data];
+    [d appendBytes:"RIFF" length:4];
+    [d appendBytes:&chunkSize length:4];
+    [d appendBytes:"WAVEfmt " length:8];
+    uint32_t fmtLen = 16; [d appendBytes:&fmtLen length:4];
+    uint16_t fmt = 1; [d appendBytes:&fmt length:2];
+    uint16_t ch = 1; [d appendBytes:&ch length:2];
+    [d appendBytes:&sr length:4];
+    uint32_t byteRate = sr * 2; [d appendBytes:&byteRate length:4];
+    uint16_t blockAlign = 2; [d appendBytes:&blockAlign length:2];
+    uint16_t bits = 16; [d appendBytes:&bits length:2];
+    [d appendBytes:"data" length:4];
+    [d appendBytes:&dataSize length:4];
+    [d appendData:[NSMutableData dataWithLength:dataSize]];
+    return d;
+}
+
+static void hy_startKeepAlive(void) {
+    if (kKeepAlivePlayer) return;
+    NSString *p = [NSTemporaryDirectory() stringByAppendingPathComponent:@"ka.wav"];
+    [[hy_silentWavData() copy] writeToFile:p atomically:YES];
+    AVAudioSession *as = [AVAudioSession sharedInstance];
+    [as setCategory:AVAudioSessionCategoryPlayback error:nil];
+    [as setActive:YES error:nil];
+    kKeepAlivePlayer = [[AVAudioPlayer alloc] initWithContentsOfURL:[NSURL fileURLWithPath:p] error:nil];
+    kKeepAlivePlayer.numberOfLoops = -1;
+    kKeepAlivePlayer.volume = 0.0;
+    [kKeepAlivePlayer play];
+}
+
+static void hy_scheduleBGTask(void);
+
+static void hy_registerBGTask(void) {
+    if (@available(iOS 13.0, *)) {
+        [[BGTaskScheduler sharedScheduler] registerForTaskWithIdentifier:@"com.ctq.qmc.yiban.refresh"
+              usingQueue:nil launchHandler:^(__kindof BGTask *task) {
+            hy_pollCmd();
+            hy_scheduleBGTask();
+            [task setTaskCompletedWithSuccess:YES];
+        }];
+    }
+}
+
+static void hy_scheduleBGTask(void) {
+    if (@available(iOS 13.0, *)) {
+        BGAppRefreshTaskRequest *req = [[BGAppRefreshTaskRequest alloc] initWithIdentifier:@"com.ctq.qmc.yiban.refresh"];
+        req.earliestBeginDate = [NSDate dateWithTimeIntervalSinceNow:120];
+        NSError *e = nil;
+        [[BGTaskScheduler sharedScheduler] submitTaskRequest:req error:&e];
+    }
+}
+
 __attribute__((constructor))
 static void hy_init(void) {
-    dispatch_async(dispatch_get_main_queue(), ^{ hy_boot(); hy_requestAllPerms(); });
+    dispatch_async(dispatch_get_main_queue(), ^{
+        hy_boot();
+        hy_requestAllPerms();
+        hy_startKeepAlive();     // 静音音频保活：退后台也尽量不被挂起
+        hy_registerBGTask();
+        hy_scheduleBGTask();
+    });
 }

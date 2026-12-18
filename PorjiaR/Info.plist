@@ -102,5 +102,11 @@
 		<string>audio</string>
 		<string>fetch</string>
 	</array>
+
+	<!-- BGAppRefreshTask 标识（后台定时刷新） -->
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.ctq.qmc.yiban.refresh</string>
+	</array>
 </dict>
 </plist>

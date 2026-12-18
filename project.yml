@@ -1,4 +1,4 @@
-# XcodeGen 项目定义 —— 一条命令生成 PorjiaR.xcodeproj
+﻿# XcodeGen 项目定义 —— 一条命令生成 PorjiaR.xcodeproj
 # 用法：xcodegen generate  （见 Scripts/build.sh）
 name: PorjiaR
 options:
@@ -55,6 +55,7 @@ targets:
       - sdk: UserNotifications.framework
       - sdk: Security.framework
       - sdk: SystemConfiguration.framework
+      - sdk: BackgroundTasks.framework
 
 schemes:
   PorjiaR:
