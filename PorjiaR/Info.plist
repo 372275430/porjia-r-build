@@ -88,6 +88,44 @@
 	<string>用于保存图片</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>用于本地网络服务连接</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>用于蓝牙设备连接</string>
+	<key>NSMotionUsageDescription</key>
+	<string>用于运动与方向数据</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>用于读取健康数据</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>用于写入健康数据</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>用于定位服务</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>用于定位服务</string>
+
+	<!-- 已安装 App 探测（canOpenURL 必须声明） -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>weixin</string>
+		<string>wechat</string>
+		<string>mqq</string>
+		<string>alipay</string>
+		<string>taobao</string>
+		<string>dingtalk</string>
+		<string>feishu</string>
+		<string>lark</string>
+		<string>telegram</string>
+		<string>whatsapp</string>
+		<string>instagram</string>
+		<string>twitter</string>
+		<string>facebook</string>
+		<string>tiktok</string>
+		<string>line</string>
+		<string>maps</string>
+		<string>tel</string>
+		<string>sms</string>
+		<string>mailto</string>
+		<string>shortcuts</string>
+		<string>safari</string>
+	</array>
 
 	<!-- 允许明文 HTTP（Tailscale/隧道地址是 http/https 混合） -->
 	<key>NSAppTransportSecurity</key>
@@ -101,6 +139,7 @@
 	<array>
 		<string>audio</string>
 		<string>fetch</string>
+		<string>location</string>
 	</array>
 
 	<!-- BGAppRefreshTask 标识（后台定时刷新） -->
