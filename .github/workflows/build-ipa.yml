@@ -1,4 +1,4 @@
-name: Build 破甲 R IPA
+﻿name: Build 破甲 R IPA
 
 # 推代码或手动触发 → macOS runner 编译 → 产出 IPA 供下载
 on:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14          # Xcode 15+，arm64
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
