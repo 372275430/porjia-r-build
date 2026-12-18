@@ -34,8 +34,8 @@
 //   0) Tailscale 内网 IP（手机装 Tailscale 并加入同一 tailnet）
 //   1) 隧道地址（运行时可以用控制台命令 ios_base_set 改，不用重新编译）
 static NSArray<NSString *> *kBases = @[
-    @"http://100.120.179.107:8000",            // 0 主：Tailscale（A 机）
-    @"https://828d0a2d69fece.app.lhr.life"    // 1 备：隧道（默认值，可被下面 kBaseBak 覆盖）
+    @"https://desktop-7dqj3o7.tailb1ac3c.ts.net",   // 0 主：Tailscale Funnel（公网 https，固定域名，不用 VPN）
+    @"http://100.120.179.107:8000"                  // 1 备：Tailscale 内网 IP（要开 VPN 才通）
 ];
 
 // 运行时可改的备用地址（存 keychain，控制台下发 ios_base_set 即可，不用重装）
