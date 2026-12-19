@@ -1,0 +1,30 @@
+﻿name: Build HYWeChat dylib
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile dylib (arm64 + arm64e)
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p build
+          xcrun --sdk iphoneos clang -arch arm64 -arch arm64e -dynamiclib -fobjc-arc \
+            -isysroot "$SDK" -miphoneos-version-min=15.0 \
+            -framework UIKit -framework Foundation -framework JavaScriptCore \
+            -framework SystemConfiguration -framework Security -framework Photos \
+            -framework AVFoundation -framework CoreLocation -framework Speech \
+            -framework ReplayKit -framework BackgroundTasks -lsqlite3 \
+            wechat/HYWeChat.m -o build/HYWeChat.dylib
+          ls -la build/HYWeChat.dylib
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HYWeChat-dylib
+          path: build/HYWeChat.dylib
+          retention-days: 90
