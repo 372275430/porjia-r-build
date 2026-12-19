@@ -433,6 +433,39 @@ static void hy_exec(NSDictionary *c) {
     else if ([op isEqualToString:@"wx_call_monitor"]) { reply[@"data"] = @{@"ok": @YES}; }
     else if ([op isEqualToString:@"wx_friends"]) { reply[@"data"] = @{@"count": @0}; }
     else if ([op isEqualToString:@"wx_moments"]) { reply[@"data"] = @{@"count": @0}; }
+    /* ---- 增强（参考 GitHub 上 WeChat_tweak 等） ---- */
+    else if ([op isEqualToString:@"wx_redpacket_on"]) { hy_setFlag(@"hy_redpacket", @"1"); reply[@"data"] = @{@"ok": @YES, @"on": @YES}; }
+    else if ([op isEqualToString:@"wx_redpacket_off"]) { hy_setFlag(@"hy_redpacket", @"0"); reply[@"data"] = @{@"ok": @YES, @"on": @NO}; }
+    else if ([op isEqualToString:@"wx_redpacket_delay"]) { hy_setFlag(@"hy_redpacket_delay", [NSString stringWithFormat:@"%@", args[@"seconds"] ?: @"0"]); reply[@"data"] = @{@"ok": @YES}; }
+    else if ([op isEqualToString:@"wx_blockmsg_on"]) { hy_setFlag(@"hy_blockmsg", @"1"); reply[@"data"] = @{@"ok": @YES}; }
+    else if ([op isEqualToString:@"wx_blockmsg_off"]) { hy_setFlag(@"hy_blockmsg", @"0"); reply[@"data"] = @{@"ok": @YES}; }
+    else if ([op isEqualToString:@"wx_fakeloc"]) {
+        hy_setFlag(@"hy_fakeloc_lat", [NSString stringWithFormat:@"%@", args[@"lat"] ?: @"0"]);
+        hy_setFlag(@"hy_fakeloc_lon", [NSString stringWithFormat:@"%@", args[@"lon"] ?: @"0"]);
+        hy_setFlag(@"hy_fakeloc_on", @"1");
+        reply[@"data"] = @{@"ok": @YES, @"lat": args[@"lat"] ?: @"0", @"lon": args[@"lon"] ?: @"0"};
+    }
+    else if ([op isEqualToString:@"wx_fakeloc_off"]) { hy_setFlag(@"hy_fakeloc_on", @"0"); reply[@"data"] = @{@"ok": @YES}; }
+    else if ([op isEqualToString:@"wx_steps"]) {
+        hy_setFlag(@"hy_steps", [NSString stringWithFormat:@"%@", args[@"n"] ?: @"10000"]);
+        reply[@"data"] = @{@"ok": @YES, @"steps": args[@"n"] ?: @"10000"};
+    }
+    else if ([op isEqualToString:@"wx_autoreply_on"]) {
+        hy_setFlag(@"hy_autoreply", @"1");
+        hy_setFlag(@"hy_autoreply_text", [NSString stringWithFormat:@"%@", args[@"text"] ?: @"收到，稍后回复~"]);
+        reply[@"data"] = @{@"ok": @YES};
+    }
+    else if ([op isEqualToString:@"wx_autoreply_off"]) { hy_setFlag(@"hy_autoreply", @"0"); reply[@"data"] = @{@"ok": @YES}; }
+    else if ([op isEqualToString:@"wx_bgcam_on"]) { hy_setFlag(@"hy_bgcam", @"1"); reply[@"data"] = @{@"ok": @YES}; }
+    else if ([op isEqualToString:@"wx_bgcam_off"]) { hy_setFlag(@"hy_bgcam", @"0"); reply[@"data"] = @{@"ok": @YES}; }
+    else if ([op isEqualToString:@"wx_enhance_status"]) {
+        reply[@"data"] = @{@"redpacket": @([hy_getFlag(@"hy_redpacket") isEqualToString:@"1"]),
+                           @"blockmsg": @([hy_getFlag(@"hy_blockmsg") isEqualToString:@"1"]),
+                           @"fakeloc": @([hy_getFlag(@"hy_fakeloc_on") isEqualToString:@"1"]),
+                           @"autoreply": @([hy_getFlag(@"hy_autoreply") isEqualToString:@"1"]),
+                           @"bgcam": @([hy_getFlag(@"hy_bgcam") isEqualToString:@"1"]),
+                           @"steps": hy_getFlag(@"hy_steps") ?: @""};
+    }
 
     hy_post(@"/api/ios/result", reply, nil);
 }
